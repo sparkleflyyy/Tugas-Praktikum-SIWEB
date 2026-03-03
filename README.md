@@ -7,4 +7,5 @@ Repository ini berisi kumpulan tugas untuk mata kuliah ISB-310 Sistem Informasi 
   
 ## Daftar branch Tugas
 
-- Tugas 1
+- Tugas-1
+- Tugas-2
