@@ -1,12 +1,12 @@
 # UMKM MAKMUR - Toko Gundam
 
-Website Sistem Manajemen Toko Gundam dengan fitur interaktivitas menggunakan JavaScript.
+Website Sistem Manajemen Toko Gundam dengan fitur interaktivitas JavaScript, PHP Session, dan Cookies.
 
 ---
 
 ## Deskripsi Project
 
-Project ini merupakan Tugas Akhir 2 mata kuliah Praktikum Sistem Informasi Berbasis Web. Website ini melanjutkan pengembangan dari Tugas Akhir 1 dengan menambahkan fungsionalitas JavaScript untuk meningkatkan interaktivitas pengguna.
+Project ini merupakan Tugas Akhir mata kuliah Praktikum Sistem Informasi Berbasis Web. Website dikembangkan secara bertahap dari TA 1 (HTML/CSS statis), TA 2 (JavaScript interaktif), hingga TA 3 (PHP dinamis dengan autentikasi).
 
 ---
 
@@ -14,8 +14,14 @@ Project ini merupakan Tugas Akhir 2 mata kuliah Praktikum Sistem Informasi Berba
 
 ```
 tugas-2/
-├── index.html              # Halaman utama (daftar produk)
-├── tambah-produk.html      # Halaman form tambah produk
+├── login.php               # Halaman login
+├── auth.php                # Proses autentikasi login
+├── cek_login.php           # Proteksi halaman (guard)
+├── logout.php              # Proses logout
+├── index.php               # Halaman utama (daftar produk)
+├── tambah-produk.php       # Halaman form tambah produk
+├── index.html              # [TA2] Halaman utama (statis)
+├── tambah-produk.html      # [TA2] Halaman form (statis)
 ├── README.md               # Dokumentasi project
 ├── css/
 │   └── style.css           # Stylesheet utama
@@ -514,6 +520,7 @@ Penjelasan:
 - HTML5
 - CSS3 (Custom Properties / CSS Variables)
 - JavaScript (Vanilla JS / ES6+)
+- PHP
 - Bootstrap 5.3.2
 - Bootstrap Icons 1.11.1
 
@@ -522,8 +529,10 @@ Penjelasan:
 ## Cara Menjalankan
 
 1. Download atau clone repository ini
-2. Buka file `index.html` di browser
-3. Atau gunakan Live Server di VS Code
+2. Pastikan sudah menginstall PHP (XAMPP / Laragon / PHP CLI)
+3. Jalankan web server dan arahkan ke folder project
+4. Buka `http://localhost/tugas-2/login.php` di browser
+5. Login dengan username `admin` dan password `admin123`
 
 ---
 
@@ -533,6 +542,214 @@ Penjelasan:
 - Menggunakan `let` dan `const` (tidak menggunakan `var`)
 - Tidak menggunakan innerHTML dengan string concatenation panjang
 - Setiap fungsi dilengkapi dengan komentar penjelasan
+- Autentikasi menggunakan PHP Session dan Cookies
+- Error login menggunakan Bootstrap Alert (bukan JS alert)
+
+---
+
+## Fitur Baru (Tugas Akhir 3) - PHP Session & Cookies
+
+### 1. Sistem Login Menggunakan Session
+
+Halaman login yang memvalidasi akses pengguna sebelum dapat mengakses halaman utama.
+
+- Form login dengan field username dan password
+- Validasi login dengan data hardcode
+- Status login disimpan menggunakan `$_SESSION`
+- Redirect ke halaman utama setelah login berhasil
+- Halaman dilindungi (menolak akses jika belum login)
+
+### 2. Logout
+
+Fitur untuk mengakhiri sesi pengguna.
+
+- Tombol logout di navbar (ditampilkan bersama info username)
+- Menghapus seluruh data session
+- Redirect ke halaman login setelah logout
+
+### 3. Remember Me Menggunakan Cookies
+
+Fitur untuk mengingat username pengguna.
+
+- Checkbox "Remember Me" pada form login
+- Jika dicentang, username disimpan dalam cookies (30 hari)
+- Saat membuka halaman login kembali, field username otomatis terisi
+- Jika tidak dicentang, cookie dihapus
+
+### 4. Error Handling (Bonus)
+
+Pesan error login menggunakan komponen Bootstrap, bukan alert JavaScript.
+
+- Bootstrap Alert dengan style `alert-danger`
+- Dapat ditutup dengan tombol close (dismissible)
+- Pesan error disimpan sementara di session lalu dihapus setelah ditampilkan
+
+---
+
+## Penjelasan Kode PHP
+
+### login.php
+
+Halaman login yang menampilkan form dan menangani cookie remember me.
+
+```php
+session_start();
+
+// Jika sudah login, redirect ke halaman utama
+if (isset($_SESSION['is_logged_in']) && $_SESSION['is_logged_in'] === true) {
+    header('Location: index.php');
+    exit;
+}
+
+// Cek apakah ada cookie remember me
+$remembered_username = '';
+if (isset($_COOKIE['remember_username'])) {
+    $remembered_username = $_COOKIE['remember_username'];
+}
+
+// Ambil pesan error jika ada
+$error_message = '';
+if (isset($_SESSION['login_error'])) {
+    $error_message = $_SESSION['login_error'];
+    unset($_SESSION['login_error']);
+}
+```
+
+Penjelasan:
+- `session_start()` - Memulai session PHP
+- `$_SESSION['is_logged_in']` - Mengecek apakah user sudah login
+- `header('Location: ...')` - Melakukan redirect ke halaman lain
+- `$_COOKIE['remember_username']` - Mengambil data dari cookies browser
+- `unset()` - Menghapus variabel session agar error tidak tampil berulang
+
+---
+
+### auth.php
+
+File yang memproses autentikasi login dari form.
+
+```php
+// Data login (hardcode)
+const VALID_USERNAME = 'admin';
+const VALID_PASSWORD = 'admin123';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = trim($_POST['username'] ?? '');
+    $password = trim($_POST['password'] ?? '');
+    $remember = isset($_POST['remember_me']);
+
+    // Validasi kecocokan
+    if ($username === VALID_USERNAME && $password === VALID_PASSWORD) {
+        $_SESSION['is_logged_in'] = true;
+        $_SESSION['username'] = $username;
+
+        // Remember Me - simpan ke cookies 30 hari
+        if ($remember) {
+            setcookie('remember_username', $username, time() + (30 * 24 * 60 * 60), '/');
+        } else {
+            setcookie('remember_username', '', time() - 3600, '/');
+        }
+
+        header('Location: index.php');
+        exit;
+    } else {
+        $_SESSION['login_error'] = 'Username atau password salah.';
+        header('Location: login.php');
+        exit;
+    }
+}
+```
+
+Penjelasan:
+- `$_SERVER['REQUEST_METHOD']` - Mengecek method HTTP request
+- `$_POST` - Mengambil data dari form yang dikirim via POST
+- `trim()` - Menghapus spasi di awal dan akhir string
+- `setcookie()` - Membuat atau menghapus cookie di browser
+- `time() + (30 * 24 * 60 * 60)` - Waktu expired cookie (30 hari dari sekarang)
+
+---
+
+### cek_login.php
+
+File proteksi (guard) yang di-include di setiap halaman yang membutuhkan autentikasi.
+
+```php
+session_start();
+
+if (!isset($_SESSION['is_logged_in']) || $_SESSION['is_logged_in'] !== true) {
+    header('Location: login.php');
+    exit;
+}
+```
+
+Penjelasan:
+- `require_once 'cek_login.php'` - Dipanggil di awal setiap halaman yang dilindungi
+- Mengecek apakah session `is_logged_in` bernilai `true`
+- Jika belum login, langsung redirect ke halaman login
+
+---
+
+### logout.php
+
+File untuk mengakhiri session pengguna.
+
+```php
+session_start();
+
+$_SESSION = [];
+session_destroy();
+
+header('Location: login.php');
+exit;
+```
+
+Penjelasan:
+- `$_SESSION = []` - Mengosongkan semua data session
+- `session_destroy()` - Menghancurkan session sepenuhnya
+- Redirect ke halaman login setelah session dihapus
+
+---
+
+## Alur Kerja Sistem
+
+```
+[User] --> login.php (form) --> auth.php (validasi)
+                                    |
+                            [Login Berhasil?]
+                           /                \
+                         Ya                 Tidak
+                         |                    |
+                   index.php            login.php
+                 (Session aktif)     (+ Bootstrap Alert)
+                         |
+                   [Akses Halaman]
+                   /            \
+              index.php    tambah-produk.php
+            (cek_login)      (cek_login)
+                         |
+                     logout.php
+                    (Hapus Session)
+                         |
+                     login.php
+```
+
+---
+
+## Session vs Cookies
+
+| Fitur | Session | Cookies |
+|-------|---------|---------|
+| Penyimpanan | Server | Browser |
+| Durasi | Hingga browser ditutup | Sesuai expired time |
+| Keamanan | Lebih aman | Kurang aman (client-side) |
+| Penggunaan | Status login, data user | Remember me username |
+| Fungsi PHP | `$_SESSION` | `$_COOKIE`, `setcookie()` |
+
+---
+
+## Author
+
+UMKM MAKMUR - Praktikum Sistem Informasi Berbasis Web
 
 ---
 
