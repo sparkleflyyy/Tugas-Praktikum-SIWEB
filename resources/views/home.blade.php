@@ -1,0 +1,71 @@
+@extends('layouts.app')
+
+@section('title', 'Beranda')
+
+@section('content')
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8 hero-content">
+                    <h1 class="animate-fadeInUp">
+                        Selamat Datang di UMKM MAKMUR
+                    </h1>
+                    <p class="lead animate-fadeInUp">
+                        Toko Gundam Terpercaya dengan koleksi lengkap model kit dari berbagai seri. 
+                        Kami menyediakan Gundam original berkualitas tinggi dengan harga terjangkau untuk para kolektor dan penggemar.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="product-section" id="produk">
+        <div class="container">
+            <div class="section-title">
+                <h2><i class="bi bi-box-seam me-2"></i>Koleksi Gundam</h2>
+                <p>Temukan berbagai model kit Gundam berkualitas untuk koleksi Anda</p>
+            </div>
+
+            <!-- Alert Success setelah menambahkan produk -->
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            <div class="row g-4">
+                @forelse($products as $product)
+                    <div class="col-lg-4 col-md-6">
+                        <div class="product-card">
+                            <div class="card-img-wrapper">
+                                <img src="{{ asset($product->image) }}" class="card-img-top" alt="{{ $product->name }}">
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ $product->name }}</h5>
+                                <p class="card-text">{{ $product->description }}</p>
+                                <p class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+                                <p class="product-stok">Stok: <span class="stok-value">{{ $product->stock }}</span></p>
+                                <div class="product-actions">
+                                    <button class="btn btn-beli">
+                                        <i class="bi bi-cart-plus me-1"></i>Beli
+                                    </button>
+                                    <button class="btn btn-wishlist">
+                                        <i class="bi bi-heart me-1"></i>Wishlist
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-box-seam text-muted" style="font-size: 3rem;"></i>
+                        <p class="mt-3 text-muted">Belum ada produk yang tersedia saat ini.</p>
+                    </div>
+                @endforelse
+            </div>
+
+        </div>
+    </section>
+@endsection
