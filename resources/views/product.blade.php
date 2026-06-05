@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Beranda')
+@section('title', 'Koleksi Produk')
 
 @section('content')
     <section class="hero-section">
@@ -45,6 +45,17 @@
                             <div class="card-body">
                                 <h5 class="card-title">{{ $product->name }}</h5>
                                 <p class="card-text">{{ $product->description }}</p>
+                                
+                                <!-- Menampilkan Relasi Kategori & Brand -->
+                                <div class="mb-3">
+                                    <span class="badge bg-primary text-white me-1">
+                                        <i class="bi bi-tag-fill me-1"></i>{{ $product->category->nama_category ?? 'N/A' }}
+                                    </span>
+                                    <span class="badge bg-dark text-white">
+                                        <i class="bi bi-award-fill me-1"></i>{{ $product->brand->nama_brand ?? 'N/A' }}
+                                    </span>
+                                </div>
+
                                 <p class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
                                 <p class="product-stok">Stok: <span class="stok-value">{{ $product->stock }}</span></p>
                                 <div class="product-actions">

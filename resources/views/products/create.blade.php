@@ -65,6 +65,42 @@
                                 @enderror
                             </div>
 
+                            <!-- Dropdown Pilihan Kategori -->
+                            <div class="mb-4">
+                                <label for="category_id" class="form-label">
+                                    <i class="bi bi-tag-fill me-1"></i>Kategori <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select @error('category_id') is-invalid @enderror" id="category_id" name="category_id" required>
+                                    <option value="" disabled selected>Pilih Kategori</option>
+                                    @foreach($categories as $category)
+                                        <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
+                                            {{ $category->nama_category }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('category_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <!-- Dropdown Pilihan Brand -->
+                            <div class="mb-4">
+                                <label for="brand_id" class="form-label">
+                                    <i class="bi bi-award-fill me-1"></i>Brand <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select @error('brand_id') is-invalid @enderror" id="brand_id" name="brand_id" required>
+                                    <option value="" disabled selected>Pilih Brand</option>
+                                    @foreach($brands as $brand)
+                                        <option value="{{ $brand->brand_id }}" {{ old('brand_id') == $brand->brand_id ? 'selected' : '' }}>
+                                            {{ $brand->nama_brand }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('brand_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
                             <div class="mb-4">
                                 <label for="hargaProduk" class="form-label">
                                     <i class="bi bi-currency-dollar me-1"></i>Harga Produk <span class="text-danger">*</span>
@@ -122,7 +158,7 @@
 
                             <div class="d-flex flex-wrap gap-3 justify-content-center mt-5">
                                 <button type="submit" class="btn btn-submit">
-                                    <i class="bi bi-check-circle me-2"></i>Simpan Proyek
+                                    <i class="bi bi-check-circle me-2"></i>Simpan Produk
                                 </button>
                                 <button type="reset" class="btn btn-reset">
                                     <i class="bi bi-arrow-counterclockwise me-2"></i>Reset Form

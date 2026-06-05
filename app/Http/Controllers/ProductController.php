@@ -4,27 +4,33 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Product;
+use App\Models\Category;
+use App\Models\Brand;
 
 class ProductController extends Controller
 {
-    // Menampilkan halaman utama dengan semua produk
+    // Menampilkan halaman utama dengan semua produk beserta Category dan Brand-nya
     public function index()
     {
-        $products = Product::all();
-        return view('home', compact('products'));
+        $products = Product::with(['category', 'brand'])->get();
+        return view('product', compact('products'));
     }
 
     // Menampilkan form tambah produk
     public function create()
     {
-        return view('products.create');
+        $categories = Category::all();
+        $brands = Brand::all();
+        return view('products.create', compact('categories', 'brands'));
     }
 
-    // Menyimpan data produk baru
+    // Menyimpan data produk baru ke database
     public function store(Request $request)
     {
         // Validasi input
         $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'brand_id' => 'required|exists:brands,brand_id',
             'namaProduk' => 'required|string|max:255',
             'hargaProduk' => 'required|numeric|min:0',
             'deskripsiProduk' => 'required|string',
@@ -41,13 +47,15 @@ class ProductController extends Controller
             $imagePath = 'assets/default.jpg';
         }
 
-        // Simpan ke database
+        // Simpan ke database dengan relasi category_id dan brand_id
         Product::create([
+            'category_id' => $request->category_id,
+            'brand_id' => $request->brand_id,
             'name' => $request->namaProduk,
             'price' => $request->hargaProduk,
             'description' => $request->deskripsiProduk,
             'image' => $imagePath,
-            'stock' => 10, // Nilai default stok produk baru
+            'stock' => 10,
         ]);
 
         return redirect()->route('home')->with('success', 'Produk baru berhasil ditambahkan!');
