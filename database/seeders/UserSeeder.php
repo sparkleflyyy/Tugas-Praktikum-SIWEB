@@ -21,6 +21,17 @@ class UserSeeder extends Seeder
                 'name' => 'Administrator',
                 'email' => 'admin@umkmmakmur.com',
                 'password' => Hash::make('admin123'),
+                'role' => 'admin',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['username' => 'user'],
+            [
+                'name' => 'Regular User',
+                'email' => 'user@umkmmakmur.com',
+                'password' => Hash::make('user123'),
+                'role' => 'user',
             ]
         );
     }

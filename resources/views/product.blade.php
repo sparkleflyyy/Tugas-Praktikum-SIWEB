@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.main')
 
 @section('title', 'Koleksi Produk')
 
@@ -66,6 +66,18 @@
                                         <i class="bi bi-heart me-1"></i>Wishlist
                                     </button>
                                 </div>
+                                
+                                <!-- Aksi Edit & Hapus Hanya untuk Admin -->
+                                @if(Auth::user()->isAdmin())
+                                    <div class="d-flex gap-2 mt-3 pt-3 border-top">
+                                        <a href="{{ route('products.edit', $product->id) }}" class="btn btn-sm btn-outline-warning w-50">
+                                            <i class="bi bi-pencil-square me-1"></i>Edit
+                                        </a>
+                                        <a href="{{ route('products.destroy', $product->id) }}" class="btn btn-sm btn-outline-danger w-50" onclick="return confirm('Apakah Anda yakin ingin menghapus produk ini?')">
+                                            <i class="bi bi-trash me-1"></i>Hapus
+                                        </a>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>
